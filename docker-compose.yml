@@ -1,0 +1,14 @@
+services:
+  db:                                    # defines a service/container named "db"
+    image: postgres:16                  # use the official PostgreSQL 16 image from Docker Hub
+    environment:                        # environment variables inside the container (user/password/db name)
+      POSTGRES_USER: appuser
+      POSTGRES_PASSWORD: apppass
+      POSTGRES_DB: activitydb
+    ports:
+      - "5432:5432"                     # map port 5432 on this machine to port 5432 in the container
+    volumes:
+      - pgdata:/var/lib/postgresql/data # persist data (survives container restarts/removal)
+
+volumes:
+  pgdata:                               # named volume used above for persistent storage
