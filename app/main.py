@@ -1,8 +1,10 @@
-from fastapi import FastAPI, Depends, HTTPException
+from fastapi import FastAPI, Depends, HTTPException, status
 from sqlalchemy.orm import Session
+from sqlalchemy.exc import IntegrityError
 
 from app.database import Base, engine, get_db
 from app import models, schemas
+from app import auth
 
 Base.metadata.create_all(bind=engine)
 
@@ -25,11 +27,9 @@ def create_activity(activity: schemas.ActivityLogCreate, db: Session = Depends(g
     db.refresh(new_activity)
     return new_activity
 
-
 @app.get("/activities", response_model=list[schemas.ActivityLogResponse])
 def list_activities(db: Session = Depends(get_db)):
     return db.query(models.ActivityLog).all()
-
 
 @app.get("/activities/{activity_id}", response_model=schemas.ActivityLogResponse)
 def get_activity(activity_id: int, db: Session = Depends(get_db)):
@@ -37,7 +37,6 @@ def get_activity(activity_id: int, db: Session = Depends(get_db)):
     if not activity:
         raise HTTPException(status_code=404, detail="Activity not found")
     return activity
-
 
 @app.delete("/activities/{activity_id}")
 def delete_activity(activity_id: int, db: Session = Depends(get_db)):
@@ -47,7 +46,6 @@ def delete_activity(activity_id: int, db: Session = Depends(get_db)):
     db.delete(activity)
     db.commit()
     return {"message": "Activity deleted"}
-
 
 @app.put("/activities/{activity_id}", response_model=schemas.ActivityLogResponse)
 def update_activity(activity_id: int, new_activity: schemas.ActivityLogCreate, db: Session = Depends(get_db)):
@@ -72,3 +70,24 @@ def update_activity(activity_id: int, new_activity: schemas.ActivityLogCreate, d
     db.commit()
     db.refresh(activity)
     return activity
+
+
+# Auth Endpoints
+@app.post("/register", response_model=schemas.UserResponse)
+def register(user: schemas.UserCreate, db: Session = Depends(get_db)):
+    hashed_password = auth.hash_password(user.password)
+    new_user = models.User(email=user.email,hashed_password=hashed_password)
+    
+    db.add(new_user)
+    try:
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Email already registered")   
+     
+    db.refresh(new_user)
+    return new_user
+
+
+
+
