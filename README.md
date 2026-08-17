@@ -17,9 +17,15 @@ FastAPI, PostgreSQL, SQLAlchemy, Poetry, Docker
 
 ## Status
 
-🚧 In progress — Day 2/6 (Poetry + FastAPI setup and PostgreSQL via Docker are done, currently working on SQLAlchemy models)
+🚧 In progress — Day 3/6 (Poetry + FastAPI setup, PostgreSQL via Docker, SQLAlchemy models, and CRUD endpoints for ActivityLog are done — currently working on JWT authentication)
 
+## API Endpoints
 
+- `POST /activities` — Adds a new activity
+- `GET /activities` — Returns and lists all activities
+- `GET /activities/{id}` — Returns a single activity by its id
+- `PUT /activities/{id}` — Updates an existing activity — requires the activity id and the new values
+- `DELETE /activities/{id}` — Deletes the activity with the given id
 
 ## Setup
 
