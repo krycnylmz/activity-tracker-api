@@ -20,9 +20,12 @@ def read_root():
 #Activity Endpoints
 
 @app.post("/activities", response_model=schemas.ActivityLogResponse)
-def create_activity(activity: schemas.ActivityLogCreate, db: Session = Depends(get_db)):
-    # TEMPORARY: hardcoded user_id until JWT auth is added
-    new_activity = models.ActivityLog(**activity.model_dump(), user_id=1)
+def create_activity(
+    activity: schemas.ActivityLogCreate, 
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(auth.get_current_user)
+):
+    new_activity = models.ActivityLog(**activity.model_dump(), user_id=current_user.id)
     db.add(new_activity)
     db.commit()
     db.refresh(new_activity)
