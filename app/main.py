@@ -32,19 +32,29 @@ def create_activity(
     return new_activity
 
 @app.get("/activities", response_model=list[schemas.ActivityLogResponse])
-def list_activities(db: Session = Depends(get_db)):
-    return db.query(models.ActivityLog).all()
+def list_activities(
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(auth.get_current_user)
+    ):
+    activities = db.query(models.ActivityLog).filter(models.ActivityLog.user_id == current_user.id).all()
+    return activities
 
 @app.get("/activities/{activity_id}", response_model=schemas.ActivityLogResponse)
-def get_activity(activity_id: int, db: Session = Depends(get_db)):
-    activity = db.query(models.ActivityLog).filter(models.ActivityLog.id == activity_id).first()
+def get_activity(
+    activity_id: int, db: Session = Depends(get_db),
+    current_user: models.User = Depends(auth.get_current_user)
+    ):
+    activity = db.query(models.ActivityLog).filter(models.ActivityLog.id == activity_id).filter(models.ActivityLog.user_id == current_user.id).first()
     if not activity:
         raise HTTPException(status_code=404, detail="Activity not found")
     return activity
 
 @app.delete("/activities/{activity_id}")
-def delete_activity(activity_id: int, db: Session = Depends(get_db)):
-    activity = db.query(models.ActivityLog).filter(models.ActivityLog.id == activity_id).first()
+def delete_activity(
+    activity_id: int, db: Session = Depends(get_db),
+    current_user: models.User = Depends(auth.get_current_user)
+    ):
+    activity = db.query(models.ActivityLog).filter(models.ActivityLog.id == activity_id).filter(models.ActivityLog.user_id == current_user.id).first()
     if not activity:
         raise HTTPException(status_code=404, detail="Activity not found")
     db.delete(activity)
@@ -52,8 +62,13 @@ def delete_activity(activity_id: int, db: Session = Depends(get_db)):
     return {"message": "Activity deleted"}
 
 @app.put("/activities/{activity_id}", response_model=schemas.ActivityLogResponse)
-def update_activity(activity_id: int, new_activity: schemas.ActivityLogCreate, db: Session = Depends(get_db)):
-    activity = db.query(models.ActivityLog).filter(models.ActivityLog.id == activity_id).first()
+def update_activity(
+    activity_id: int, 
+    new_activity: schemas.ActivityLogCreate, 
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(auth.get_current_user)
+    ):
+    activity = db.query(models.ActivityLog).filter(models.ActivityLog.id == activity_id).filter(models.ActivityLog.user_id == current_user.id).first()
     if not activity:
         raise HTTPException(status_code=404, detail="Activity not found")
     
