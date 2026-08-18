@@ -4,9 +4,8 @@ from sqlalchemy.orm import Session
 from sqlalchemy.exc import IntegrityError
 
 from app.database import Base, engine, get_db
-from app import models, schemas
-from app import auth
 from app.dependencies import DBDep, CurrentUserDep
+from app import models, schemas, auth, crud
 
 Base.metadata.create_all(bind=engine)
 
@@ -23,7 +22,7 @@ def create_category(
     category: schemas.CategoryCreate,
     db: DBDep,
     current_user: CurrentUserDep
-):
+    ):
     new_category = models.Category(**category.model_dump(), user_id=current_user.id)
     
     db.add(new_category)
@@ -51,10 +50,8 @@ def update_category(
     db: DBDep,
     current_user: CurrentUserDep
     ):
-    category = db.query(models.Category).filter(models.Category.id == category_id).filter(models.Category.user_id == current_user.id).first()
-    if not category:
-        raise HTTPException(status_code=404, detail="Category not found")
-    
+    category = crud.get_user_category(category_id, current_user, db)
+
     for field_name, value in new_category.model_dump().items():
         setattr(category, field_name, value)
     
@@ -67,9 +64,8 @@ def delete_category(
     category_id: int, db: DBDep,
     current_user: CurrentUserDep
     ):
-    category = db.query(models.Category).filter(models.Category.id == category_id).filter(models.Category.user_id == current_user.id).first()
-    if not category:
-        raise HTTPException(status_code=404, detail="Category not found")
+    category = crud.get_user_category(category_id, current_user, db)
+
     db.delete(category)
     db.commit()
     return {"message": "Category deleted"}
@@ -83,12 +79,7 @@ def create_activity(
     db: DBDep,
     current_user: CurrentUserDep
     ):
-    category = db.query(models.Category).filter(
-    models.Category.id == activity.category_id,
-    models.Category.user_id == current_user.id
-    ).first()
-    if not category:
-        raise HTTPException(status_code=404, detail="Category not found")
+    category = crud.get_user_category(activity.category_id, current_user, db)
 
 
     new_activity = models.ActivityLog(**activity.model_dump(), user_id=current_user.id)
@@ -111,19 +102,14 @@ def get_activity(
     db: DBDep,
     current_user: CurrentUserDep
     ):
-    activity = db.query(models.ActivityLog).filter(models.ActivityLog.id == activity_id).filter(models.ActivityLog.user_id == current_user.id).first()
-    if not activity:
-        raise HTTPException(status_code=404, detail="Activity not found")
-    return activity
+    return crud.get_user_activity(activity_id, current_user, db)
 
 @app.delete("/activities/{activity_id}")
 def delete_activity(
     activity_id: int, db: DBDep,
     current_user: CurrentUserDep
     ):
-    activity = db.query(models.ActivityLog).filter(models.ActivityLog.id == activity_id).filter(models.ActivityLog.user_id == current_user.id).first()
-    if not activity:
-        raise HTTPException(status_code=404, detail="Activity not found")
+    activity = crud.get_user_activity(activity_id, current_user, db)
     db.delete(activity)
     db.commit()
     return {"message": "Activity deleted"}
@@ -135,9 +121,7 @@ def update_activity(
     db: DBDep,
     current_user: CurrentUserDep
     ):
-    activity = db.query(models.ActivityLog).filter(models.ActivityLog.id == activity_id).filter(models.ActivityLog.user_id == current_user.id).first()
-    if not activity:
-        raise HTTPException(status_code=404, detail="Activity not found")
+    activity = crud.get_user_activity(activity_id, current_user, db)
     
     # Assigning values version 1
     # These rows show the non aesthetic and hard way to assing values
@@ -147,12 +131,7 @@ def update_activity(
     # activity.date = new_activity.date
     # activity.notes = new_activity.notes
 
-    category = db.query(models.Category).filter(
-    models.Category.id == new_activity.category_id,
-    models.Category.user_id == current_user.id
-    ).first()
-    if not category:
-        raise HTTPException(status_code=404, detail="Category not found")
+    category = crud.get_user_category(new_activity.category_id, current_user, db)
     
     # Assigning values version 2
     # These rows show aesthetic and easy way to assign values

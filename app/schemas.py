@@ -1,9 +1,14 @@
 from datetime import datetime
-from pydantic import BaseModel
+from pydantic import BaseModel, field_validator
 
 # Category
 class CategoryCreate(BaseModel):
     name: str
+    
+    @field_validator("name")
+    @classmethod
+    def normalize_name(cls, value: str) -> str:
+        return value.strip().title()
     
 class CategoryResponse(BaseModel):
     id: int
