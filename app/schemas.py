@@ -1,9 +1,20 @@
 from datetime import datetime
 from pydantic import BaseModel
 
+# Category
+class CategoryCreate(BaseModel):
+    name: str
+    
+class CategoryResponse(BaseModel):
+    id: int
+    name: str
+    
+    class Config:
+        from_attributes = True
+    
 # Activity
 class ActivityLogCreate(BaseModel):
-    category: str
+    category_id: int
     title: str
     duration_minutes: float
     date: datetime
@@ -12,7 +23,7 @@ class ActivityLogCreate(BaseModel):
 
 class ActivityLogResponse(BaseModel):
     id: int
-    category: str
+    category_id: int
     title: str
     duration_minutes: float
     date: datetime

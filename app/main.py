@@ -18,6 +18,63 @@ def read_root():
     return {"message": "Activity Tracker API is running"}
 
 
+@app.post("/categories", response_model=schemas.CategoryResponse)
+def create_category(
+    category: schemas.CategoryCreate,
+    db: DBDep,
+    current_user: CurrentUserDep
+):
+    new_category = models.Category(**category.model_dump(), user_id=current_user.id)
+    
+    db.add(new_category)
+    
+    try:
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Category already registered")  
+    
+    db.refresh(new_category)
+    return new_category
+
+
+@app.get("/categories", response_model=list[schemas.CategoryResponse])
+def list_categories(db: DBDep, current_user: CurrentUserDep):
+    # list_activities'teki kaliba bak
+    categories = db.query(models.Category).filter(models.Category.user_id == current_user.id).all()
+    return categories
+
+@app.put("/categories/{category_id}", response_model=schemas.CategoryResponse)
+def update_category(
+    category_id: int, 
+    new_category: schemas.CategoryCreate, 
+    db: DBDep,
+    current_user: CurrentUserDep
+    ):
+    category = db.query(models.Category).filter(models.Category.id == category_id).filter(models.Category.user_id == current_user.id).first()
+    if not category:
+        raise HTTPException(status_code=404, detail="Category not found")
+    
+    for field_name, value in new_category.model_dump().items():
+        setattr(category, field_name, value)
+    
+    db.commit()
+    db.refresh(category)
+    return category
+
+@app.delete("/categories/{category_id}")
+def delete_category(
+    category_id: int, db: DBDep,
+    current_user: CurrentUserDep
+    ):
+    category = db.query(models.Category).filter(models.Category.id == category_id).filter(models.Category.user_id == current_user.id).first()
+    if not category:
+        raise HTTPException(status_code=404, detail="Category not found")
+    db.delete(category)
+    db.commit()
+    return {"message": "Category deleted"}
+
+
 #Activity Endpoints
 
 @app.post("/activities", response_model=schemas.ActivityLogResponse)
@@ -25,7 +82,15 @@ def create_activity(
     activity: schemas.ActivityLogCreate, 
     db: DBDep,
     current_user: CurrentUserDep
-):
+    ):
+    category = db.query(models.Category).filter(
+    models.Category.id == activity.category_id,
+    models.Category.user_id == current_user.id
+    ).first()
+    if not category:
+        raise HTTPException(status_code=404, detail="Category not found")
+
+
     new_activity = models.ActivityLog(**activity.model_dump(), user_id=current_user.id)
     db.add(new_activity)
     db.commit()
@@ -82,6 +147,13 @@ def update_activity(
     # activity.date = new_activity.date
     # activity.notes = new_activity.notes
 
+    category = db.query(models.Category).filter(
+    models.Category.id == new_activity.category_id,
+    models.Category.user_id == current_user.id
+    ).first()
+    if not category:
+        raise HTTPException(status_code=404, detail="Category not found")
+    
     # Assigning values version 2
     # These rows show aesthetic and easy way to assign values
     # We'll move on this version
