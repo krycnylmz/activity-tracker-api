@@ -17,10 +17,15 @@ FastAPI, PostgreSQL, SQLAlchemy, Poetry, Docker
 
 ## Status
 
-🚧 In progress — Day 3/6 (Poetry + FastAPI setup, PostgreSQL via Docker, SQLAlchemy models, and CRUD endpoints for ActivityLog are done — currently working on JWT authentication)
+🚧 In progress — Day 4/6 (JWT authentication mostly done — user-scoped filtering on remaining endpoints in progress)
 
 ## API Endpoints
 
+**Auth**
+- `POST /register` — Registers a new user with email and password
+- `POST /login` — Logs in with email and password (sent as form data) and returns a JWT access token
+
+**Activities**
 - `POST /activities` — Adds a new activity
 - `GET /activities` — Returns and lists all activities
 - `GET /activities/{id}` — Returns a single activity by its id
