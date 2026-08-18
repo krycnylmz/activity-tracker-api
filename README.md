@@ -17,7 +17,7 @@ FastAPI, PostgreSQL, SQLAlchemy, Poetry, Docker
 
 ## Status
 
-🚧 In progress — Day 4/6 (JWT authentication mostly done — user-scoped filtering on remaining endpoints in progress)
+🚧 In progress — Day 4/6 (JWT authentication complete — all activity endpoints are now user-scoped: each user only sees and manages their own activities)
 
 ## API Endpoints
 
