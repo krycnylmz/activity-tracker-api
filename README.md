@@ -17,13 +17,19 @@ FastAPI, PostgreSQL, SQLAlchemy, Poetry, Docker
 
 ## Status
 
-🚧 In progress — Day 4/6 (JWT authentication complete — all activity endpoints are now user-scoped: each user only sees and manages their own activities)
+🚧 In progress — Day 5/6 (Categories completed)
 
 ## API Endpoints
 
 **Auth**
 - `POST /register` — Registers a new user with email and password
 - `POST /login` — Logs in with email and password (sent as form data) and returns a JWT access token
+
+**Categories**
+- `POST /categories` — adds a new activity category
+- `GET /categories` — Returns and lists all user's categories
+- `PUT /categories/{id}`— Updates an existing user's category — requires the category id and the new values
+- `DELETE /categories/{id}` — Deletes the user's category with the given id
 
 **Activities**
 - `POST /activities` — Adds a new activity
