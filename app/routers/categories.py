@@ -1,0 +1,43 @@
+from fastapi import APIRouter, HTTPException, status
+from sqlalchemy.exc import IntegrityError
+
+from app.dependencies import DBDep, CurrentUserDep
+from app import models, schemas, crud
+
+router = APIRouter(prefix="/categories", tags=["categories"])
+
+
+@router.post("/", response_model=schemas.CategoryResponse)
+def create_category(category: schemas.CategoryCreate, db: DBDep, current_user: CurrentUserDep):
+    new_category = models.Category(**category.model_dump(), user_id=current_user.id)
+    db.add(new_category)
+    try:
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Category already registered")
+    db.refresh(new_category)
+    return new_category
+
+
+@router.get("/", response_model=list[schemas.CategoryResponse])
+def list_categories(db: DBDep, current_user: CurrentUserDep):
+    return db.query(models.Category).filter(models.Category.user_id == current_user.id).all()
+
+
+@router.put("/{category_id}", response_model=schemas.CategoryResponse)
+def update_category(category_id: int, new_category: schemas.CategoryCreate, db: DBDep, current_user: CurrentUserDep):
+    category = crud.get_user_category(category_id, current_user, db)
+    for field_name, value in new_category.model_dump().items():
+        setattr(category, field_name, value)
+    db.commit()
+    db.refresh(category)
+    return category
+
+
+@router.delete("/{category_id}")
+def delete_category(category_id: int, db: DBDep, current_user: CurrentUserDep):
+    category = crud.get_user_category(category_id, current_user, db)
+    db.delete(category)
+    db.commit()
+    return {"message": "Category deleted"}

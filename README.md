@@ -17,7 +17,7 @@ FastAPI, PostgreSQL, SQLAlchemy, Poetry, Docker
 
 ## Status
 
-🚧 In progress — Day 5/6 (Categories, refactoring, and Postman collection complete — final architecture notes pending)
+🚧 In progress — Day 5/6 (Categories, Postman collection, and route organization (APIRouter) complete — MCP integration and final architecture notes pending)
 
 ## API Endpoints
 
