@@ -17,7 +17,7 @@ FastAPI, PostgreSQL, SQLAlchemy, Poetry, Docker
 
 ## Status
 
-🚧 In progress — Day 5/6 (Categories completed)
+🚧 In progress — Day 5/6 (Categories, refactoring, and Postman collection complete — final architecture notes pending)
 
 ## API Endpoints
 
@@ -46,3 +46,8 @@ docker compose up -d
 poetry run uvicorn app.main:app --reload
 ```
 
+## API Testing
+
+A `postman_collection.json` file is added to the repository root, so you can import it into your Postman app. You should run the endpoints starting from register/login, because variables need to be filled — `token`, `category_id`, and `activity_id`.
+
+Alternatively, you can use the `/docs` endpoint to test all endpoints with Swagger UI.
