@@ -17,7 +17,11 @@ FastAPI, PostgreSQL, SQLAlchemy, Poetry, Docker
 
 ## Status
 
-🚧 In progress — Day 5/6 (Categories, Postman collection, route organization, and MCP server integration complete — final DESIGN_DECISIONS.md pending)
+✅ Complete — Faz 1 finished (auth, CRUD, categories, MCP integration, and design decisions documented)
+
+## Design Decisions
+
+See [DESIGN_DECISIONS.md](./DESIGN_DECISIONS.md) for the reasoning behind key technical trade-offs made in this project.
 
 ## API Endpoints
 
