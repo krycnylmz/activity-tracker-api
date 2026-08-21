@@ -17,7 +17,7 @@ FastAPI, PostgreSQL, SQLAlchemy, Poetry, Docker
 
 ## Status
 
-🚧 In progress — Day 5/6 (Categories, Postman collection, and route organization (APIRouter) complete — MCP integration and final architecture notes pending)
+🚧 In progress — Day 5/6 (Categories, Postman collection, route organization, and MCP server integration complete — final DESIGN_DECISIONS.md pending)
 
 ## API Endpoints
 
@@ -38,7 +38,23 @@ FastAPI, PostgreSQL, SQLAlchemy, Poetry, Docker
 - `PUT /activities/{id}` — Updates an existing activity — requires the activity id and the new values
 - `DELETE /activities/{id}` — Deletes the activity with the given id
 
+## MCP Server
+
+There is an MCP server in this project, so you can use this Activity Tracker API with your LLM tools such as Claude, Gemini, or Codex. Your LLM tool will be able to register a user, create a category, create an activity, list categories, list activities, update, or delete — just by typing your prompt.
+
+Example prompt:
+"I ran 5km this morning, add this to my activity tracker"
+
+### How to run the MCP server
+
+First, run the Activity Tracker API server, then run the MCP server with `poetry run python app/mcp_server.py`. Both servers must run at the same time, in different terminals.
+
+You can test your MCP server with `npx @modelcontextprotocol/inspector` — it gives you a UI in your browser, so you can configure and connect to the server, then check the tools and try creating or listing something.
+
 ## Setup
+
+1. Copy `.env.example` to `.env` and fill in your own values (generate `SECRET_KEY` with `python3 -c "import secrets; print(secrets.token_hex(32))"`)
+2. Install dependencies and start the services:
 
 ```bash
 poetry install
