@@ -58,11 +58,22 @@ You can test your MCP server with `npx @modelcontextprotocol/inspector` — it g
 ## Setup
 
 1. Copy `.env.example` to `.env` and fill in your own values (generate `SECRET_KEY` with `python3 -c "import secrets; print(secrets.token_hex(32))"`)
-2. Install dependencies and start the services:
+
+### Option 1 — Run everything with Docker (recommended)
+
+This starts both the database and the API together — no need to install Python or Poetry locally.
+
+```bash
+docker compose up --build
+```
+
+### Option 2 — Run the API locally (for development)
+
+If you're actively developing the codebase, this is the better option — thanks to `--reload`, you'll see your changes immediately without restarting anything manually.
 
 ```bash
 poetry install
-docker compose up -d
+docker compose up -d db
 poetry run uvicorn app.main:app --reload
 ```
 
