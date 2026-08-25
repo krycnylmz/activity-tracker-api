@@ -1,7 +1,7 @@
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter
 
-from app.dependencies import DBDep, CurrentUserDep
-from app import models, schemas, crud
+from app import crud, models, schemas
+from app.dependencies import CurrentUserDep, DBDep
 
 router = APIRouter(prefix="/activities", tags=["activities"])
 
@@ -35,7 +35,12 @@ def delete_activity(activity_id: int, db: DBDep, current_user: CurrentUserDep):
 
 
 @router.put("/{activity_id}", response_model=schemas.ActivityLogResponse)
-def update_activity(activity_id: int, new_activity: schemas.ActivityLogCreate, db: DBDep, current_user: CurrentUserDep):
+def update_activity(
+    activity_id: int,
+    new_activity: schemas.ActivityLogCreate,
+    db: DBDep,
+    current_user: CurrentUserDep,
+):
     activity = crud.get_user_activity(activity_id, current_user, db)
     crud.get_user_category(new_activity.category_id, current_user, db)
     for field_name, value in new_activity.model_dump().items():

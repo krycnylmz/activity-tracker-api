@@ -1,5 +1,6 @@
-from sqlalchemy import Column, Integer, String, ForeignKey, DateTime, Float, UniqueConstraint
+from sqlalchemy import Column, DateTime, Float, ForeignKey, Integer, String, UniqueConstraint
 from sqlalchemy.orm import relationship
+
 from app.database import Base
 
 
@@ -13,6 +14,7 @@ class User(Base):
     activities = relationship("ActivityLog", back_populates="owner")
     categories = relationship("Category", back_populates="owner")
 
+
 class Category(Base):
     __tablename__ = "categories"
 
@@ -20,19 +22,18 @@ class Category(Base):
     name = Column(String, nullable=False)
     user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
 
-    __table_args__ = (
-        UniqueConstraint("user_id", "name", name="uq_user_category_name"),
-    )
-        
+    __table_args__ = (UniqueConstraint("user_id", "name", name="uq_user_category_name"),)
+
     owner = relationship("User", back_populates="categories")
     activities = relationship("ActivityLog", back_populates="category")
-    
+
+
 class ActivityLog(Base):
     __tablename__ = "activity_logs"
 
     id = Column(Integer, primary_key=True, index=True)
     user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
-    category_id = Column(Integer, ForeignKey("categories.id"), nullable=False) #FK instead of str
+    category_id = Column(Integer, ForeignKey("categories.id"), nullable=False)  # FK instead of str
     title = Column(String, nullable=False)
     duration_minutes = Column(Float, nullable=False)
     date = Column(DateTime, nullable=False)

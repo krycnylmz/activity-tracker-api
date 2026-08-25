@@ -1,8 +1,8 @@
 from fastapi import APIRouter, HTTPException, status
 from sqlalchemy.exc import IntegrityError
 
-from app.dependencies import DBDep, CurrentUserDep
-from app import models, schemas, crud
+from app import crud, models, schemas
+from app.dependencies import CurrentUserDep, DBDep
 
 router = APIRouter(prefix="/categories", tags=["categories"])
 
@@ -15,7 +15,9 @@ def create_category(category: schemas.CategoryCreate, db: DBDep, current_user: C
         db.commit()
     except IntegrityError:
         db.rollback()
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Category already registered")
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST, detail="Category already registered"
+        )
     db.refresh(new_category)
     return new_category
 
@@ -26,7 +28,9 @@ def list_categories(db: DBDep, current_user: CurrentUserDep):
 
 
 @router.put("/{category_id}", response_model=schemas.CategoryResponse)
-def update_category(category_id: int, new_category: schemas.CategoryCreate, db: DBDep, current_user: CurrentUserDep):
+def update_category(
+    category_id: int, new_category: schemas.CategoryCreate, db: DBDep, current_user: CurrentUserDep
+):
     category = crud.get_user_category(category_id, current_user, db)
     for field_name, value in new_category.model_dump().items():
         setattr(category, field_name, value)

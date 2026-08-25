@@ -1,22 +1,26 @@
 from datetime import datetime
+
 from pydantic import BaseModel, field_validator
+
 
 # Category
 class CategoryCreate(BaseModel):
     name: str
-    
+
     @field_validator("name")
     @classmethod
     def normalize_name(cls, value: str) -> str:
         return value.strip().title()
-    
+
+
 class CategoryResponse(BaseModel):
     id: int
     name: str
-    
+
     class Config:
         from_attributes = True
-    
+
+
 # Activity
 class ActivityLogCreate(BaseModel):
     category_id: int
@@ -35,7 +39,7 @@ class ActivityLogResponse(BaseModel):
     notes: str | None = None
 
     class Config:
-        from_attributes = True   # allows Pydantic to read data from SQLAlchemy model objects
+        from_attributes = True  # allows Pydantic to read data from SQLAlchemy model objects
 
 
 # User

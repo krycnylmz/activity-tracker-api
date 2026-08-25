@@ -1,13 +1,13 @@
 import os
+
 import pytest
-from fastapi.testclient import TestClient
 from dotenv import load_dotenv
+from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 
+from app.database import Base, get_db
 from app.main import app
-from app.database import get_db,Base
-
 
 load_dotenv()  # reads the .env file and loads variables into the environment
 
@@ -31,6 +31,7 @@ def test_db():
         transaction.rollback()
         connection.close()
 
+
 @pytest.fixture
 def client(test_db):
     """Creates TestClient and overrides dependencies securely"""
@@ -40,12 +41,13 @@ def client(test_db):
         yield test_client
 
     app.dependency_overrides.clear()
-    
+
+
 @pytest.fixture
 def authenticated_client(client):
     """Registers a new user then log in. Updates client's token and return updated client"""
-    client.post('/register', json={"email": "testuser@gmail.com", "password": "testpass"})
-    login = client.post('/login', data={"username": "testuser@gmail.com", "password": "testpass"})
+    client.post("/register", json={"email": "testuser@gmail.com", "password": "testpass"})
+    login = client.post("/login", data={"username": "testuser@gmail.com", "password": "testpass"})
     token = login.json()["access_token"]
     token_type = login.json()["token_type"]
     client.headers.update({"Authorization": f"{token_type} {token}"})

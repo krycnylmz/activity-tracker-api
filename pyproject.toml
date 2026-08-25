@@ -5,7 +5,7 @@ description = ""
 authors = [
     {name = "Koray Can Yılmaz",email = "krycnylmz@gmail.com"}
 ]
-requires-python = "^3.11"
+requires-python = ">=3.11"
 dependencies = [
     "fastapi (>=0.141.1,<0.142.0)",
     "uvicorn[standard] (>=0.52.3,<0.53.0)",
@@ -28,5 +28,22 @@ build-backend = "poetry.core.masonry.api"
 dev = [
     "pytest (>=9.1.1,<10.0.0)",
     "httpx (>=0.28.1,<0.29.0)",
-    "pytest-cov (>=7.1.0,<8.0.0)"
+    "pytest-cov (>=7.1.0,<8.0.0)",
+    "black (>=26.5.1,<27.0.0)",
+    "ruff (>=0.16.4,<0.17.0)",
+    "pre-commit (>=4.6.2,<5.0.0)"
 ]
+
+
+[tool.black]
+line-length = 100
+target-version = ["py312"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "W"]
+# E = pycodestyle errors, F = pyflakes (unused imports, undefined names),
+# I = import sorting, W = pycodestyle warnings

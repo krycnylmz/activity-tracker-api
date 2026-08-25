@@ -3,7 +3,7 @@ from contextlib import asynccontextmanager
 
 import httpx
 from dotenv import load_dotenv
-from mcp.server.fastmcp import FastMCP, Context
+from mcp.server.fastmcp import Context, FastMCP
 from pydantic import BaseModel, Field
 
 load_dotenv()
@@ -34,8 +34,8 @@ def _auth_headers(ctx: Context) -> dict:
     return {"Authorization": f"Bearer {token}"}
 
 
-
 # ---------- Auth ----------
+
 
 class RegisterInput(BaseModel):
     email: str = Field(..., description="test@mail.com")
@@ -54,6 +54,7 @@ async def register(params: RegisterInput, ctx: Context) -> str:
 
 # ---------- Categories ----------
 
+
 class CreateCategoryInput(BaseModel):
     name: str = Field(..., description="Category name, e.g. 'Running', 'Coding'")
 
@@ -62,7 +63,9 @@ class CreateCategoryInput(BaseModel):
 async def create_category(params: CreateCategoryInput, ctx: Context) -> str:
     """Create a new activity category for the user."""
     client = ctx.request_context.lifespan_context["client"]
-    response = await client.post("/categories/", json=params.model_dump(), headers=_auth_headers(ctx))
+    response = await client.post(
+        "/categories/", json=params.model_dump(), headers=_auth_headers(ctx)
+    )
     if response.status_code >= 400:
         return f"Error: {response.json().get('detail', 'unknown error')}"
     return str(response.json())
@@ -78,6 +81,7 @@ async def list_categories(ctx: Context) -> str:
 
 # ---------- Activities ----------
 
+
 class CreateActivityInput(BaseModel):
     category_id: int = Field(..., description="ID of an existing category")
     title: str = Field(..., description="Short title, e.g. '5km run'")
@@ -90,7 +94,9 @@ class CreateActivityInput(BaseModel):
 async def create_activity(params: CreateActivityInput, ctx: Context) -> str:
     """Log a new activity entry (e.g. a run, a coding session)."""
     client = ctx.request_context.lifespan_context["client"]
-    response = await client.post("/activities/", json=params.model_dump(), headers=_auth_headers(ctx))
+    response = await client.post(
+        "/activities/", json=params.model_dump(), headers=_auth_headers(ctx)
+    )
     if response.status_code >= 400:
         return f"Error: {response.json().get('detail', 'unknown error')}"
     return str(response.json())
@@ -118,7 +124,9 @@ async def update_activity(params: UpdateActivityInput, ctx: Context) -> str:
     """Update an existing activity entry."""
     client = ctx.request_context.lifespan_context["client"]
     body = params.model_dump(exclude={"activity_id"})
-    response = await client.put(f"/activities/{params.activity_id}", json=body, headers=_auth_headers(ctx))
+    response = await client.put(
+        f"/activities/{params.activity_id}", json=body, headers=_auth_headers(ctx)
+    )
     if response.status_code >= 400:
         return f"Error: {response.json().get('detail', 'unknown error')}"
     return str(response.json())
