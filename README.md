@@ -17,7 +17,7 @@ FastAPI, PostgreSQL, SQLAlchemy, Poetry, Docker
 
 ## Status
 
-✅ Complete — Faz 1 finished (auth, CRUD, categories, MCP integration, and design decisions documented)
+🚧 In progress — Faz 2 (testing) and Faz 3 (containerization) underway. Auth, CRUD, categories, MCP integration, automated tests, linting/formatting, and Docker setup are complete — healthchecks remaining.
 
 ## Design Decisions
 
@@ -58,6 +58,11 @@ You can test your MCP server with `npx @modelcontextprotocol/inspector` — it g
 ## Setup
 
 1. Copy `.env.example` to `.env` and fill in your own values (generate `SECRET_KEY` with `python3 -c "import secrets; print(secrets.token_hex(32))"`)
+2. If you want to run the test suite, create a separate test database (only needs to be done once):
+
+```bash
+docker exec -it activity-tracker-api-db-1 psql -U appuser -d activitydb -c "CREATE DATABASE activitydb_test;"
+```
 
 ### Option 1 — Run everything with Docker (recommended)
 
@@ -77,8 +82,22 @@ docker compose up -d db
 poetry run uvicorn app.main:app --reload
 ```
 
-## API Testing
+## Manual Testing (Postman/Swagger)
 
 A `postman_collection.json` file is added to the repository root, so you can import it into your Postman app. You should run the endpoints starting from register/login, because variables need to be filled — `token`, `category_id`, and `activity_id`.
 
 Alternatively, you can use the `/docs` endpoint to test all endpoints with Swagger UI.
+
+## Automated Testing (pytest)
+
+This project has an automated test suite built with `pytest`, covering authentication, categories, and activities — including edge cases like invalid category references and cross-user access attempts (e.g. one user trying to access another user's activity).
+
+Tests run against a **separate, isolated test database** (not your real data), and each test is wrapped in a transaction that's rolled back afterward, so tests never leave leftover data behind.
+
+Run the full test suite with:
+
+```bash
+poetry run pytest tests/ -v
+```
+
+Also included: `black` (formatting) and `ruff` (linting), enforced automatically on every commit via `pre-commit`.
