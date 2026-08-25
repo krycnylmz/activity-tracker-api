@@ -39,5 +39,14 @@ def client(test_db):
     with TestClient(app) as test_client:
         yield test_client
 
-
     app.dependency_overrides.clear()
+    
+@pytest.fixture
+def authenticated_client(client):
+    """Registers a new user then log in. Updates client's token and return updated client"""
+    client.post('/register', json={"email": "testuser@gmail.com", "password": "testpass"})
+    login = client.post('/login', data={"username": "testuser@gmail.com", "password": "testpass"})
+    token = login.json()["access_token"]
+    token_type = login.json()["token_type"]
+    client.headers.update({"Authorization": f"{token_type} {token}"})
+    return client
