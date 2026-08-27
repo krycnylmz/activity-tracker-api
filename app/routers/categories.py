@@ -1,7 +1,10 @@
+import json
+
 from fastapi import APIRouter, HTTPException, status
 from sqlalchemy.exc import IntegrityError
 
 from app import crud, models, schemas
+from app.cache import redis_client
 from app.dependencies import CurrentUserDep, DBDep
 
 router = APIRouter(prefix="/categories", tags=["categories"])
@@ -24,7 +27,21 @@ def create_category(category: schemas.CategoryCreate, db: DBDep, current_user: C
 
 @router.get("/", response_model=list[schemas.CategoryResponse])
 def list_categories(db: DBDep, current_user: CurrentUserDep):
-    return db.query(models.Category).filter(models.Category.user_id == current_user.id).all()
+    cache_key = f"categories:user:{current_user.id}"
+
+    cached = redis_client.get(cache_key)
+    if cached:
+        return json.loads(cached)
+
+    categories = db.query(models.Category).filter(models.Category.user_id == current_user.id).all()
+
+    categories_data = [
+        schemas.CategoryResponse.model_validate(cat).model_dump() for cat in categories
+    ]
+    json_categories = json.dumps(categories_data)
+    redis_client.set(cache_key, json_categories)
+
+    return categories
 
 
 @router.put("/{category_id}", response_model=schemas.CategoryResponse)
