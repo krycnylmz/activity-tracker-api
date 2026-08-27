@@ -15,10 +15,23 @@ services:
       timeout: 5s
       retries: 5
 
+  redis:
+    image: redis:7-alpine
+    ports:
+      - 6379:6379
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 2
+      start_period: 5s
+
   api:
     build: .              # tells Compose to build from the Dockerfile in this directory
     depends_on:
       db:                 # wait for "db" service to start first
+        condition: service_healthy
+      redis:              # wait for "redis" service to start first
         condition: service_healthy
     ports:
       - "8000:8000"
