@@ -34,10 +34,22 @@ def create_access_token(data: dict) -> str:
     return token
 
 
-def get_current_user(token: str = Depends(oauth2_scheme), db: Session = Depends(get_db)):
+def decode_token_user_id(token: str) -> int | None:
     try:
         payload = jwt.decode(token, SECRET_KEY, algorithms=["HS256"])
-        user_id = payload.get("user_id")
+        return payload.get("user_id")
+    except jwt.PyJWTError:
+        return None
+
+
+def get_current_user(token: str = Depends(oauth2_scheme), db: Session = Depends(get_db)):
+    try:
+        user_id = decode_token_user_id(token)
+        if user_id is None:
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED, detail="Could not validate credentials"
+            )
+
         user = db.query(models.User).filter(models.User.id == user_id).first()
 
         if not user:
