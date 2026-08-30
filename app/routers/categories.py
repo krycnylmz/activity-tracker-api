@@ -39,7 +39,9 @@ def list_categories(db: DBDep, current_user: CurrentUserDep):
         schemas.CategoryResponse.model_validate(cat).model_dump() for cat in categories
     ]
     json_categories = json.dumps(categories_data)
-    redis_client.set(cache_key, json_categories)
+    redis_client.set(
+        cache_key, json_categories, ex=3600
+    )  # It will be deleted 1 hour later automatically
 
     return categories
 
