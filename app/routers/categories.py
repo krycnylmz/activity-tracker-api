@@ -4,7 +4,7 @@ from fastapi import APIRouter, HTTPException, status
 from sqlalchemy.exc import IntegrityError
 
 from app import crud, models, schemas
-from app.cache import redis_client
+from app.cache import redis_client, user_scoped_cache_key
 from app.dependencies import CurrentUserDep, DBDep
 
 router = APIRouter(prefix="/categories", tags=["categories"])
@@ -16,6 +16,7 @@ def create_category(category: schemas.CategoryCreate, db: DBDep, current_user: C
     db.add(new_category)
     try:
         db.commit()
+        redis_client.delete(user_scoped_cache_key("categories", current_user.id))
     except IntegrityError:
         db.rollback()
         raise HTTPException(
@@ -27,8 +28,7 @@ def create_category(category: schemas.CategoryCreate, db: DBDep, current_user: C
 
 @router.get("/", response_model=list[schemas.CategoryResponse])
 def list_categories(db: DBDep, current_user: CurrentUserDep):
-    cache_key = f"categories:user:{current_user.id}"
-
+    cache_key = user_scoped_cache_key("categories", current_user.id)
     cached = redis_client.get(cache_key)
     if cached:
         return json.loads(cached)
@@ -52,6 +52,7 @@ def update_category(
     for field_name, value in new_category.model_dump().items():
         setattr(category, field_name, value)
     db.commit()
+    redis_client.delete(user_scoped_cache_key("categories", current_user.id))
     db.refresh(category)
     return category
 
@@ -61,4 +62,5 @@ def delete_category(category_id: int, db: DBDep, current_user: CurrentUserDep):
     category = crud.get_user_category(category_id, current_user, db)
     db.delete(category)
     db.commit()
+    redis_client.delete(user_scoped_cache_key("categories", current_user.id))
     return {"message": "Category deleted"}
