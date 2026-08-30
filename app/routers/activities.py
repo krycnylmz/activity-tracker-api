@@ -1,6 +1,9 @@
+import json
+
 from fastapi import APIRouter
 
 from app import crud, models, schemas
+from app.cache import redis_client, user_scoped_cache_key
 from app.dependencies import CurrentUserDep, DBDep
 
 router = APIRouter(prefix="/activities", tags=["activities"])
@@ -12,13 +15,34 @@ def create_activity(activity: schemas.ActivityLogCreate, db: DBDep, current_user
     new_activity = models.ActivityLog(**activity.model_dump(), user_id=current_user.id)
     db.add(new_activity)
     db.commit()
+    redis_client.delete(user_scoped_cache_key("activities", current_user.id))
     db.refresh(new_activity)
     return new_activity
 
 
 @router.get("/", response_model=list[schemas.ActivityLogResponse])
 def list_activities(db: DBDep, current_user: CurrentUserDep):
-    return db.query(models.ActivityLog).filter(models.ActivityLog.user_id == current_user.id).all()
+
+    cache_key = user_scoped_cache_key("activities", current_user.id)
+    cached = redis_client.get(cache_key)
+    if cached:
+        return json.loads(cached)
+
+    activities = (
+        db.query(models.ActivityLog).filter(models.ActivityLog.user_id == current_user.id).all()
+    )
+
+    activities_data = [
+        schemas.ActivityLogResponse.model_validate(act).model_dump(mode="json")
+        for act in activities
+    ]
+
+    json_activities = json.dumps(activities_data)
+    redis_client.set(
+        cache_key, json_activities, ex=300
+    )  # It will be automatically deleted 5 min later
+
+    return activities
 
 
 @router.get("/{activity_id}", response_model=schemas.ActivityLogResponse)
@@ -31,6 +55,7 @@ def delete_activity(activity_id: int, db: DBDep, current_user: CurrentUserDep):
     activity = crud.get_user_activity(activity_id, current_user, db)
     db.delete(activity)
     db.commit()
+    redis_client.delete(user_scoped_cache_key("activities", current_user.id))
     return {"message": "Activity deleted"}
 
 
@@ -46,5 +71,6 @@ def update_activity(
     for field_name, value in new_activity.model_dump().items():
         setattr(activity, field_name, value)
     db.commit()
+    redis_client.delete(user_scoped_cache_key("activities", current_user.id))
     db.refresh(activity)
     return activity
