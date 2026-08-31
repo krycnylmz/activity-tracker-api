@@ -45,3 +45,27 @@ I only used the PUT method in this project instead of adding PATCH, because PUT 
 I chose to keep routes separate from `main.py`. Although this is a small project, I didn't want to pile everything into one file. I wrote `auth.py`, `categories.py`, and `activities.py` inside the `app/routers/` folder, then included them in `main.py` with `include_router()`. This way, `main.py` stays short and only handles wiring the routers together.
 
 ---
+
+### Cache-Aside Pattern
+
+I chose the cache-aside pattern because it makes it easier to keep the data consistent. When a user requests data, the cache is checked first. If there's no cached value, the data is retrieved from the database and written to the cache. If the user updates or deletes the data, the cache is cleared instead of updated — it gets automatically repopulated the next time it's read.
+
+---
+
+### Different TTLs per Resource
+
+TTL (Time To Live) is an extra safety method for invalidation. Thanks to invalidation, the cached data is always up to date when the data has changed, but if there's an error in invalidation, TTL will work fine as a backup. I set different TTLs for activities and categories, based on how often they change.
+
+---
+
+### Token Bucket Rate Limiting
+
+I implemented the token bucket algorithm instead of a simple time-based reset counter, because a reset counter has a burst problem — a user could send N requests right before the counter resets, then N more right after, doubling the effective rate in a short window. With token bucket, tokens refill continuously (up to a capacity of 12) instead of resetting all at once, which prevents this kind of burst abuse while still allowing some flexibility.
+
+---
+
+### Dual Identification for Rate Limiting
+
+I implemented dual identification for rate limiting. For endpoints like register and login, the middleware identifies the requester by IP address, since there's no auth token yet — this helps prevent brute-force attacks. For logged-in users, the middleware uses the user_id from their JWT token instead. This is fairer than IP-based identification, because the same user might connect from different networks (home, work, mobile) with different IPs — using user_id keeps them under one consistent limit regardless of which network they're on.
+
+---
