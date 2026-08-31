@@ -13,11 +13,11 @@ A REST API for tracking personal activities — such as running, coding, and stu
 
 ## Tech stack
 
-FastAPI, PostgreSQL, SQLAlchemy, Poetry, Docker
+FastAPI, PostgreSQL, SQLAlchemy, Poetry, Docker, Redis
 
 ## Status
 
-🚧 In progress — Faz 2 (testing) and Faz 3 (containerization) underway. Auth, CRUD, categories, MCP integration, automated tests, linting/formatting, and Docker setup are complete — healthchecks remaining.
+Auth, CRUD for categories and activities, MCP integration, automated tests, linting/formatting, Docker setup, healthchecks, and Redis-backed caching/rate limiting are completed
 
 ## Design Decisions
 
@@ -41,6 +41,16 @@ See [DESIGN_DECISIONS.md](./DESIGN_DECISIONS.md) for the reasoning behind key te
 - `GET /activities/{id}` — Returns a single activity by its id
 - `PUT /activities/{id}` — Updates an existing activity — requires the activity id and the new values
 - `DELETE /activities/{id}` — Deletes the activity with the given id
+
+## Caching & Rate Limiting
+
+### Caching
+
+A caching mechanism was added to the categories and activities endpoints. When a user requests either list, the result is cached. On subsequent requests, the cached version is returned instead of querying the database again, saving the server's resources. Categories are cached for 1 hour, activities for 5 minutes, reflecting how often each type of data typically changes.
+
+### Rate Limiting
+
+A rate limiting mechanism, implemented in the middleware, uses the token bucket algorithm to limit how many requests each user can make. Each bucket has a capacity of 12 tokens, and earns a new token every 5 seconds. If a user reaches the limit, the API returns a 429 status code. Another topic to consider in rate limiting is identifying who's making the request. Two identification methods are used: a token-based identifier for users who have logged in, and an IP-based identifier for users who haven't.
 
 ## MCP Server
 
