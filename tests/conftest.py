@@ -12,6 +12,7 @@ from app.main import app
 load_dotenv()  # reads the .env file and loads variables into the environment
 
 DATABASE_URL = os.getenv("TEST_DATABASE_URL")
+os.environ["TESTING"] = "true"
 
 # explains how Python connect to the PostgreSQL
 engine = create_engine(DATABASE_URL)

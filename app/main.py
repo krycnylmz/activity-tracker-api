@@ -1,11 +1,13 @@
 from fastapi import FastAPI
 
 from app.database import Base, engine
+from app.middleware import rate_limit_middleware
 from app.routers import activities, auth, categories
 
 Base.metadata.create_all(bind=engine)
 
 app = FastAPI(title="Activity Tracker API")
+app.middleware("http")(rate_limit_middleware)
 
 
 @app.get("/")
