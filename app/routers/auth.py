@@ -5,6 +5,7 @@ from sqlalchemy.orm import Session
 
 from app import auth, models, schemas
 from app.database import get_db
+from app.tasks import send_welcome_email
 
 router = APIRouter(tags=["auth"])
 
@@ -24,6 +25,10 @@ def register(user: schemas.UserCreate, db: Session = Depends(get_db)):
         )
 
     db.refresh(new_user)
+
+    name = new_user.email.split("@")[0]
+    send_welcome_email.delay(new_user.email, name)
+
     return new_user
 
 
