@@ -13,7 +13,7 @@ A REST API for tracking personal activities — such as running, coding, and stu
 
 ## Tech stack
 
-FastAPI, PostgreSQL, SQLAlchemy, Poetry, Docker, Redis
+FastAPI, PostgreSQL, SQLAlchemy, Poetry, Docker, Redis, Celery, Resend
 
 ## Status
 
@@ -52,6 +52,12 @@ A caching mechanism was added to the categories and activities endpoints. When a
 
 A rate limiting mechanism, implemented in the middleware, uses the token bucket algorithm to limit how many requests each user can make. Each bucket has a capacity of 12 tokens, and earns a new token every 5 seconds. If a user reaches the limit, the API returns a 429 status code. Another topic to consider in rate limiting is identifying who's making the request. Two identification methods are used: a token-based identifier for users who have logged in, and an IP-based identifier for users who haven't.
 
+## Background Tasks
+
+I implemented Celery to process background tasks using Redis as the broker (queue). When a user registers, they automatically receive a welcome email via Resend — this runs asynchronously, in the background, so the registration request doesn't wait for the email to be sent.
+
+Note: on Resend's free tier, emails can only be sent to your own registered email address, unless you verify a domain. Keep this in mind when testing registration with other email addresses.
+
 ## MCP Server
 
 There is an MCP server in this project, so you can use this Activity Tracker API with your LLM tools such as Claude, Gemini, or Codex. Your LLM tool will be able to register a user, create a category, create an activity, list categories, list activities, update, or delete — just by typing your prompt.
@@ -88,8 +94,13 @@ If you're actively developing the codebase, this is the better option — thanks
 
 ```bash
 poetry install
-docker compose up -d db
+docker compose up -d db redis
 poetry run uvicorn app.main:app --reload
+```
+If you want background tasks (like the welcome email) to work in this mode, also run the Celery worker in a separate terminal:
+
+```bash
+poetry run celery -A app.celery_app worker --loglevel=info
 ```
 
 ## Manual Testing (Postman/Swagger)
