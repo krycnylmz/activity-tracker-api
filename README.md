@@ -17,7 +17,7 @@ FastAPI, PostgreSQL, SQLAlchemy, Poetry, Docker, Redis, Celery, Resend
 
 ## Status
 
-Auth, CRUD for categories and activities, MCP integration, automated tests, linting/formatting, Docker setup, healthchecks, and Redis-backed caching/rate limiting are completed
+Auth, CRUD for categories and activities, MCP integration, automated tests, linting/formatting, Docker setup, healthchecks, Redis-backed caching/rate limiting and Celery based backgraund tasks (welcome email with Resend / with rety logic and idempotency) are completed
 
 ## Design Decisions
 
@@ -56,7 +56,12 @@ A rate limiting mechanism, implemented in the middleware, uses the token bucket 
 
 I implemented Celery to process background tasks using Redis as the broker (queue). When a user registers, they automatically receive a welcome email via Resend — this runs asynchronously, in the background, so the registration request doesn't wait for the email to be sent.
 
+I implemented a retry mechanism for Celery to tackle transient failures. If the welcome email can't be sent because of a temporary error (like a network issue), Celery automatically retries the task, with the wait time increasing exponentially between attempts. 
+
+I also added an idempotency check to prevent sending duplicate welcome emails.
+
 Note: on Resend's free tier, emails can only be sent to your own registered email address, unless you verify a domain. Keep this in mind when testing registration with other email addresses.
+
 
 ## MCP Server
 

@@ -26,8 +26,7 @@ def register(user: schemas.UserCreate, db: Session = Depends(get_db)):
 
     db.refresh(new_user)
 
-    name = new_user.email.split("@")[0]
-    send_welcome_email.delay(new_user.email, name)
+    send_welcome_email.delay(new_user.id)
 
     return new_user
 

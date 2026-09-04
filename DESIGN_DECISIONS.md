@@ -69,3 +69,10 @@ I implemented the token bucket algorithm instead of a simple time-based reset co
 I implemented dual identification for rate limiting. For endpoints like register and login, the middleware identifies the requester by IP address, since there's no auth token yet — this helps prevent brute-force attacks. For logged-in users, the middleware uses the user_id from their JWT token instead. This is fairer than IP-based identification, because the same user might connect from different networks (home, work, mobile) with different IPs — using user_id keeps them under one consistent limit regardless of which network they're on.
 
 ---
+
+### Idempotency for the Welcome Email Task
+
+I implemented idempotency into the welcome email process, because Celery guarantees at least once delivery, not exactly once. Even though a user can only register once, the email task could be triggered more than once. A retry can happen after a partial failure. As a result, I added an idempotency check with a "welcome_email_sent" flag on the user's table. The welcome email will only be sent once, no matter how many times the task is triggered.
+
+
+---
