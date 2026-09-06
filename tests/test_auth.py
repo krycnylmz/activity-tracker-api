@@ -1,20 +1,23 @@
+from tests.conftest import register_user
+
+
 def test_register_success(client):
-    response = client.post(
-        "/register", json={"email": "testuser@test.com", "password": "testpass123"}
+    response = register_user(
+        client, email="testuser@test.com", name="Test User", password="testpass123"
     )
     assert response.status_code == 200
     assert response.json()["email"] == "testuser@test.com"
 
 
 def test_register_duplicate_email(client):
-    client.post("/register", json={"email": "dup@test.com", "password": "pass123"})
-    response = client.post("/register", json={"email": "dup@test.com", "password": "pass123"})
+    register_user(client, email="dup@test.com", name="Test User")
+    response = register_user(client, email="dup@test.com", name="Test User Dup")
     assert response.status_code == 400
     assert response.json()["detail"] == "Email already registered"
 
 
 def test_login_success(client):
-    client.post("/register", json={"email": "logintest@test.com", "password": "testpass"})
+    register_user(client, email="logintest@test.com", name="Test User", password="testpass")
     response = client.post(
         "/login", data={"username": "logintest@test.com", "password": "testpass"}
     )
@@ -23,7 +26,7 @@ def test_login_success(client):
 
 
 def test_login_wrong_password(client):
-    client.post("/register", json={"email": "logintest@test.com", "password": "testpass"})
+    register_user(client, email="logintest@test.com", name="Test User", password="testpass")
     response = client.post(
         "/login", data={"username": "logintest@test.com", "password": "wrongpass"}
     )

@@ -80,8 +80,14 @@ def test_get_other_users_activity(client):
     # I used the client fixture directly instead of complicating authenticated_client.
 
     # User A: register + login + creates a activity
-    client.post("/register", json={"email": "userA@test.com", "password": "passA123"})
-    login_a = client.post("/login", data={"username": "userA@test.com", "password": "passA123"})
+    client.post(
+        "/register",
+        json={"email": "userA@test.com", "name": "Test User One", "password": "passA123"},
+    )
+    login_a = client.post(
+        "/login",
+        data={"username": "userA@test.com", "name": "Test User Two", "password": "passA123"},
+    )
     token_a = login_a.json()["access_token"]
 
     client.headers.update({"Authorization": f"Bearer {token_a}"})
@@ -101,7 +107,9 @@ def test_get_other_users_activity(client):
     activity_id = activity_response.json()["id"]
 
     # User B: register + login (different users)
-    client.post("/register", json={"email": "userB@test.com", "password": "passB123"})
+    client.post(
+        "/register", json={"email": "userB@test.com", "name": "Test User", "password": "passB123"}
+    )
     login_b = client.post("/login", data={"username": "userB@test.com", "password": "passB123"})
     token_b = login_b.json()["access_token"]
 

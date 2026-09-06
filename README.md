@@ -13,11 +13,11 @@ A REST API for tracking personal activities — such as running, coding, and stu
 
 ## Tech stack
 
-FastAPI, PostgreSQL, SQLAlchemy, Poetry, Docker, Redis, Celery, Resend
+FastAPI, PostgreSQL, SQLAlchemy, Poetry, Docker, Redis, Celery, Resend, Alembic
 
 ## Status
 
-Auth, CRUD for categories and activities, MCP integration, automated tests, linting/formatting, Docker setup, healthchecks, Redis-backed caching/rate limiting and Celery based backgraund tasks (welcome email with Resend / with rety logic and idempotency) are completed
+Auth, CRUD for categories and activities, MCP integration, automated tests, linting/formatting, Docker setup, healthchecks, Redis-backed caching/rate limiting, Celery based backgraund tasks (welcome email with Resend / with rety logic and idempotency), and Alembic setup for migrations are completed are completed
 
 ## Design Decisions
 
@@ -26,7 +26,7 @@ See [DESIGN_DECISIONS.md](./DESIGN_DECISIONS.md) for the reasoning behind key te
 ## API Endpoints
 
 **Auth**
-- `POST /register` — Registers a new user with email and password
+- `POST /register` — Registers a new user with email, name and password
 - `POST /login` — Logs in with email and password (sent as form data) and returns a JWT access token
 
 **Categories**
@@ -84,6 +84,12 @@ You can test your MCP server with `npx @modelcontextprotocol/inspector` — it g
 ```bash
 docker exec -it activity-tracker-api-db-1 psql -U appuser -d activitydb -c "CREATE DATABASE activitydb_test;"
 ```
+
+3. Run database migrations to set up the schema:
+
+​```bash
+poetry run alembic upgrade head
+​```
 
 ### Option 1 — Run everything with Docker (recommended)
 
