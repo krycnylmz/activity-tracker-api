@@ -17,6 +17,7 @@ class User(Base):
     __tablename__ = "users"
 
     id = Column(Integer, primary_key=True, index=True)
+    name = Column(String, nullable=True)
     email = Column(String, unique=True, index=True, nullable=False)
     welcome_email_sent = Column(Boolean, default=False, server_default="false", nullable=False)
     hashed_password = Column(String, nullable=False)
