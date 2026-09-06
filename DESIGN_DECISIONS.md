@@ -76,3 +76,9 @@ I implemented idempotency into the welcome email process, because Celery guarant
 
 
 ---
+
+### Alembic for Database Migrations
+
+I implemented Alembic because whenever I wanted to make some changes in the database, I always needed to drop the tables. As a result, I was losing my data. With Alembic, I can now add new columns to the database without losing existing data.
+
+---
