@@ -13,7 +13,7 @@ router = APIRouter(tags=["auth"])
 @router.post("/register", response_model=schemas.UserResponse)
 def register(user: schemas.UserCreate, db: Session = Depends(get_db)):
     hashed_password = auth.hash_password(user.password)
-    new_user = models.User(email=user.email, hashed_password=hashed_password)
+    new_user = models.User(email=user.email, name=user.name, hashed_password=hashed_password)
 
     db.add(new_user)
     try:

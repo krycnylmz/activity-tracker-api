@@ -28,7 +28,10 @@ def send_welcome_email(self, user_id: int):
         # send the welcome email, if it hasn't been sent yet
         if not user.welcome_email_sent:
             user_email = user.email
-            name = user_email.split("@")[0]
+            name = user.name
+
+            if not user.name:
+                name = user_email.split("@")[0]
 
             subject, html = welcome_email_content(name)
             result = send_mail(user_email, subject, html)
