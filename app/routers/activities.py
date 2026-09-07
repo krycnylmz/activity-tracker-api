@@ -5,6 +5,7 @@ from fastapi import APIRouter
 from app import crud, models, schemas
 from app.cache import redis_client, user_scoped_cache_key
 from app.dependencies import CurrentUserDep, DBDep
+from app.tasks import send_streak_report
 
 router = APIRouter(prefix="/activities", tags=["activities"])
 
@@ -74,3 +75,14 @@ def update_activity(
     redis_client.delete(user_scoped_cache_key("activities", current_user.id))
     db.refresh(activity)
     return activity
+
+
+@router.post("/streak-report")
+def request_streak_report(current_user: CurrentUserDep):
+
+    send_streak_report.delay(current_user.id)
+
+    return {
+        "status": "success",
+        "message": "Your streak report is in progress and it will be sent to your email",
+    }
