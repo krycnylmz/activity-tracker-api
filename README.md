@@ -17,7 +17,7 @@ FastAPI, PostgreSQL, SQLAlchemy, Poetry, Docker, Redis, Celery, Resend, Alembic
 
 ## Status
 
-Auth, CRUD for categories and activities, MCP integration, automated tests, linting/formatting, Docker setup, healthchecks, Redis-backed caching/rate limiting, Celery based backgraund tasks (welcome email with Resend / with rety logic and idempotency), and Alembic setup for migrations are completed are completed
+Auth, CRUD for categories and activities, MCP integration, automated tests, linting/formatting, Docker setup, healthchecks, Redis-backed caching/rate limiting, Celery based background tasks (welcome email with Resend / with retry logic and idempotency), Alembic setup for migrations, and an asynchronously streak tracking system are completed are completed
 
 ## Design Decisions
 
@@ -41,6 +41,7 @@ See [DESIGN_DECISIONS.md](./DESIGN_DECISIONS.md) for the reasoning behind key te
 - `GET /activities/{id}` — Returns a single activity by its id
 - `PUT /activities/{id}` — Updates an existing activity — requires the activity id and the new values
 - `DELETE /activities/{id}` — Deletes the activity with the given id
+- `POST /activities/streak-report` — Sends a streak report as a email
 
 ## Caching & Rate Limiting
 
@@ -62,6 +63,7 @@ I also added an idempotency check to prevent sending duplicate welcome emails.
 
 Note: on Resend's free tier, emails can only be sent to your own registered email address, unless you verify a domain. Keep this in mind when testing registration with other email addresses.
 
+send_streak_report sends an email showing the user's current and longest streaks, along with a 14-day activity overview. Even though this isn't strictly necessary for a project this size, I implemented it asynchronously as an investment in future scalability.
 
 ## MCP Server
 
