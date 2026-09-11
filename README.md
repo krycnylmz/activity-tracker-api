@@ -17,7 +17,7 @@ FastAPI, PostgreSQL, SQLAlchemy, Poetry, Docker, Redis, Celery, Resend, Alembic
 
 ## Status
 
-Auth, CRUD for categories and activities, MCP integration, automated tests, linting/formatting, Docker setup, healthchecks, Redis-backed caching/rate limiting, Celery based background tasks (welcome email with Resend / with retry logic and idempotency), Alembic setup for migrations, and an asynchronously streak tracking system are completed are completed
+Auth, CRUD for categories and activities, MCP integration, automated tests, linting/formatting, Docker setup, healthchecks, Redis-backed caching/rate limiting, Celery based background tasks (welcome email with Resend / with retry logic and idempotency), Alembic setup for migrations, an asynchronously streak tracking system, and a GitHub push webhook receiver with HMAC signature verification are completed are completed
 
 ## Design Decisions
 
@@ -115,6 +115,12 @@ If you want background tasks (like the welcome email) to work in this mode, also
 ```bash
 poetry run celery -A app.celery_app worker --loglevel=info
 ```
+
+## Webhook
+
+I implemented a webhook into this project. When someone pushes a new commit to the GitHub repo, GitHub sends a POST request to this endpoint. It's not necessary for this project, but the usage of webhooks will be useful for future plans. The webhook only accepts requests that are coming from GitHub. To verify the sender, I use HMAC-SHA256 signature verification via the X-Hub-Signature-256 header.
+The webhook returns 401 for requests that have an invalid or missing signature.
+If you're a developer and want to test it, you should set up ngrok locally. When you run this API on your machine, it isn't reachable from the internet. With ngrok, you can tunnel your local address to a public URL.
 
 ## Manual Testing (Postman/Swagger)
 
