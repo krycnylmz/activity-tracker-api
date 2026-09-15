@@ -94,3 +94,9 @@ I implemented send streak report as an asynchronous process, even though it's no
 I implemented the webhook using the HMAC hashing algorithm, and I used hmac.compare_digest to compare the hashed strings instead of ==. If you use == on two strings that don't match, it returns False at the first wrong character. This means someone could measure that timing difference to guess the string character by character. To sum up, I used hmac.compare_digest to prevent this timing attack risk.
 
 ---
+
+### Volume Mounts + --reload for Faster Local Development
+
+I added --reload and a volume mount to the api service in docker-compose, because previously, every time I changed the codebase, I had to rebuild the entire container which started to slow down my development speed. Now, the API container reloads automatically after every code change. I also added a volume mount to the worker service, so code changes are reflected there too. However, it still needs a manual restart for Celery(docker compose restart worker) because Celery doesn't support hot reloading.
+
+---
