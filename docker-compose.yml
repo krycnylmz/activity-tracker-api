@@ -28,6 +28,9 @@ services:
 
   api:
     build: .              # tells Compose to build from the Dockerfile in this directory
+    volumes:
+      - ./app:/app/app
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
     depends_on:
       db:                 # wait for "db" service to start first
         condition: service_healthy
@@ -48,6 +51,8 @@ services:
   
   worker:
     build: .
+    volumes:
+      - ./app:/app/app
     command: celery -A app.celery_app worker --loglevel=info
     depends_on:
       db:
