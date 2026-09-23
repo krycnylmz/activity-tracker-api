@@ -2,8 +2,12 @@ import os
 from urllib.parse import urlencode
 
 import httpx
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
 from fastapi.responses import RedirectResponse
+from sqlalchemy.orm import Session
+
+from app import auth, models, schemas
+from app.database import get_db
 
 router = APIRouter(prefix="/auth/github", tags=["github-auth"])
 
@@ -24,7 +28,7 @@ def github_login():
 
 
 @router.get("/callback")
-async def github_callback(code: str):
+async def github_callback(code: str, db: Session = Depends(get_db)):
     async with httpx.AsyncClient() as Client:
 
         data = {
@@ -57,4 +61,20 @@ async def github_callback(code: str):
 
             user_data["email"] = user_email
 
-        return user_data
+        existing_user = (
+            db.query(models.User).filter(models.User.email == user_data["email"]).first()
+        )
+        if existing_user:
+            user = existing_user
+        else:
+            user = models.User(
+                email=user_data["email"],
+                name=user_data.get("name"),
+                hashed_password=None,
+            )
+            db.add(user)
+            db.commit()
+            db.refresh(user)
+
+        token = auth.create_access_token({"user_id": user.id})
+        return schemas.Token(access_token=token, token_type="bearer")
