@@ -42,4 +42,19 @@ async def github_callback(code: str):
 
         user_headers = {"Authorization": f"Bearer {access_token}"}
         get_user = await Client.get("https://api.github.com/user", headers=user_headers)
-        return get_user.json()
+        user_data = get_user.json()
+
+        if not user_data.get("email"):
+            user_email = ""
+            emails_response = await Client.get(
+                "https://api.github.com/user/emails", headers=user_headers
+            )
+            emails = emails_response.json()
+
+            for email_info in emails:
+                if email_info.get("primary") is True:
+                    user_email = email_info.get("email")
+
+            user_data["email"] = user_email
+
+        return user_data
