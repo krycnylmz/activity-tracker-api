@@ -20,7 +20,7 @@ class User(Base):
     name = Column(String, nullable=True)
     email = Column(String, unique=True, index=True, nullable=False)
     welcome_email_sent = Column(Boolean, default=False, server_default="false", nullable=False)
-    hashed_password = Column(String, nullable=False)
+    hashed_password = Column(String, nullable=True)
 
     activities = relationship("ActivityLog", back_populates="owner")
     categories = relationship("Category", back_populates="owner")
