@@ -100,3 +100,15 @@ I implemented the webhook using the HMAC hashing algorithm, and I used hmac.comp
 I added --reload and a volume mount to the api service in docker-compose, because previously, every time I changed the codebase, I had to rebuild the entire container which started to slow down my development speed. Now, the API container reloads automatically after every code change. I also added a volume mount to the worker service, so code changes are reflected there too. However, it still needs a manual restart for Celery(docker compose restart worker) because Celery doesn't support hot reloading.
 
 ---
+
+### Merging OAuth Accounts by Email
+
+I preferred to combine accounts with the same email address into one for all auth providers, instead of writing a new specialized auth system. Because every user has an email address, and most of the time they use the same one across providers, I don't need to treat them as separate accounts.
+
+---
+
+### Issuing Our Own JWT Instead of Using GitHub's Token
+
+I implemented GitHub OAuth without relying on their opaque token for each authentication, because I didn't want the system to depend on GitHub. If I used GitHub's token to verify the user each time, the system would have to send a request to GitHub on every call. Now, the system uses its own token to verify the user, so it doesn't have to make a request to GitHub. This gives the system more reliability and consistency.
+
+---
