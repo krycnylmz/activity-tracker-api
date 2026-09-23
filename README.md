@@ -17,7 +17,7 @@ FastAPI, PostgreSQL, SQLAlchemy, Poetry, Docker, Redis, Celery, Resend, Alembic
 
 ## Status
 
-Auth, CRUD for categories and activities, MCP integration, automated tests, linting/formatting, Docker setup, healthchecks, Redis-backed caching/rate limiting, Celery based background tasks (welcome email with Resend / with retry logic and idempotency), Alembic setup for migrations, an asynchronously streak tracking system, and a GitHub push webhook receiver with HMAC signature verification are completed are completed
+Auth, CRUD for categories and activities, MCP integration, automated tests, linting/formatting, Docker setup, healthchecks, Redis-backed caching/rate limiting, Celery based background tasks (welcome email with Resend / with retry logic and idempotency), Alembic setup for migrations, an asynchronous streak tracking system, a GitHub push webhook receiver with HMAC signature verification, and OAuth login are completed
 
 ## Design Decisions
 
@@ -64,6 +64,10 @@ I also added an idempotency check to prevent sending duplicate welcome emails.
 Note: on Resend's free tier, emails can only be sent to your own registered email address, unless you verify a domain. Keep this in mind when testing registration with other email addresses.
 
 send_streak_report sends an email showing the user's current and longest streaks, along with a 14-day activity overview. Even though this isn't strictly necessary for a project this size, I implemented it asynchronously as an investment in future scalability.
+
+## GitHub OAuth Login
+
+I implemented GET /auth/github/login and GET /auth/github/callback endpoints. When a user logs in using GitHub as an OAuth provider, the system checks whether the user already has an account. If not, a new account is automatically created. If the user already has an account with the same email, the system links the GitHub login to that existing account. At the end of the process, it returns a token that can be used the same way as a token from normal login.
 
 ## MCP Server
 
