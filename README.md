@@ -1,5 +1,7 @@
 # Activity Tracker API
 
+![CI](https://github.com/krycnylmz/activity-tracker-api/actions/workflows/ci.yml/badge.svg)
+
 ## What this is
 
 A REST API for tracking personal activities — such as running, coding, and studying skills — including how much time you spend on them and how consistently you do them.
