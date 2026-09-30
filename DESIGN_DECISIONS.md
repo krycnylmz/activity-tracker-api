@@ -112,3 +112,15 @@ I preferred to combine accounts with the same email address into one for all aut
 I implemented GitHub OAuth without relying on their opaque token for each authentication, because I didn't want the system to depend on GitHub. If I used GitHub's token to verify the user each time, the system would have to send a request to GitHub on every call. Now, the system uses its own token to verify the user, so it doesn't have to make a request to GitHub. This gives the system more reliability and consistency.
 
 ---
+
+### GHCR Instead of Docker Hub
+
+I decided to use GHCR for registering the image instead of Docker Hub, because I don't want to deal with extra setup, and it's the simplest way to register and build an image. This way, in the future, cloud services can easily pull this image from GitHub.
+
+---
+
+### Multi-Tagging Strategy for Docker Images
+
+I preferred to use a multi-tagging strategy for the images. The first one is `:latest`, and it always points to the latest build. The other one is the commit SHA, which is generated for every build and keeps previous versions of the image, so we can always roll back to a previous version if needed.
+
+---
